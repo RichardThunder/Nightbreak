@@ -5,12 +5,12 @@ from subprocess import run
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent
-version = "v1.0.0"
+version = "v1.1.0"
 name = f"Nightbreak-{version}"
 run(["node", "build.mjs"], cwd=root, check=True)
 dist = root / "dist"
 dist.mkdir(exist_ok=True)
-game = root / "极夜对决-兵器觉醒.html"
+game = root / "极夜对决-十三斗士.html"
 guide = root / "docs" / "快速开始.txt"
 html = dist / f"{name}.html"
 archive = dist / f"{name}.zip"

@@ -110,7 +110,7 @@ function dash(f, d) {
   dust(f, 10);
   fx('whoosh', 1.45, 0.5);
 }
-// Data for the eleven original weapon styles. Digits address individual new keyframes,
+// Data for the individual weapon styles. Digits address individual new keyframes,
 // letters reuse frames from this character's classic sheet. Each beat has its own pose.
 const keyPose = (v) => (v >= '0' && v <= '9' ? 24 + Number(v) : v.charCodeAt(0) - 97);
 const styles = [
@@ -374,19 +374,72 @@ const specs = [
     ['引力星崩', '升空牵引目标，星群坠落', '126327', 7, 299, 15, 'slam', { hop: 8, gravity: 1 }],
   ],
 ];
-const arsenalNames = [
-  ['熔心炮', '爆裂勾拳', '碎甲连肘', '赤焰火龙'],
-  ['球雷', '升天剪', '回旋破', '连锁雷暴'],
-  ['弦月剑气', '斩云', '断甲斩', '连环剑气'],
-  ['牙轮', '牙刀上挑', '飞扑咬', '双牙回旋'],
-  ['飞花', '花枝上扬', '绫舞破阵', '百花绫'],
-  ['脉冲弹', '液压顶升', '装甲粉碎', '重型轨道炮'],
-  ['弦月刃', '逆镰', '月蚀割', '双月归环'],
-  ['冰棱', '寒铁盾挑', '冰盾崩', '极寒冰枪'],
-  ['飞镖', '逆刃挑', '碎影双刀', '连珠飞镖'],
-  ['地涌', '拨云杖', '崩山杖', '三叠破岩'],
-  ['星芒', '托星', '星屑崩落', '追星锁'],
+const basicProjectileNames = [
+  '熔心炮',
+  '球雷',
+  '弦月剑气',
+  '牙轮',
+  '飞花',
+  '脉冲弹',
+  '弦月刃',
+  '冰棱',
+  '飞镖',
+  '地涌',
+  '星芒',
+  '警示脉冲',
+  '猫铃',
 ];
+const arsenalNames = chargedMoves.map(([p, , k, , q], i) => [basicProjectileNames[i], p, k, q]);
+styles.push(
+  [
+    '警棍 · 截击',
+    '后方向加腿架棍反击，成功可反弹飞行物并追加重棍',
+    'f1h4j3',
+    '5j2',
+    '0e6',
+    '327',
+    '6n',
+    '0',
+    0,
+    29,
+    [129, 122, 151, 44, 106, 153],
+  ],
+  [
+    '环尾 · 连扑',
+    '爪击留下爪印，尾扫消耗爪印追加铃响',
+    'f2hkj3',
+    '271',
+    '0i6',
+    '35k',
+    '6n',
+    'e',
+    -1,
+    4,
+    [95, 108, 149, 42, 99, 151],
+  ],
+);
+specs.push(
+  [
+    ['突进点棍', '前跨直刺，再横棍突进', 'f1', 5, 215, 10, 'stay'],
+    ['挑腕擒拿', '压腕挑棍，向上击飞', 'k3', 5, 209, 5, 'lift'],
+    ['破门冲膝', '肩撞接跃膝，击倒敌人', 'ij', 7, 197, 13, 'slam', { hop: 6, armor: 1 }],
+    ['横棍截击', '架棍挡招，成功则反弹并追打', 'd1', 14, 234, 3, 'stay', { mirror: 1 }],
+    ['临时封锁', '布下警戒线，越线将被电击', '6n', 8, 0, 0, 'cast', { shot: 'cordon' }],
+    ['缴械反扣', '回拉警棍，反手挑空', 'g3', 6, 233, 5, 'lift'],
+    ['扫堂镇压', '铲腿后接低位敲击', '4k', 6, 217, 6, 'slam', { low: 1 }],
+    ['雷霆封锁', '警灯锁场，交替敲击后砸地', 'i1g3j27', 7, 255, 17, 'slam', { ground: 1, armor: 1 }],
+  ],
+  [
+    ['伏身飞扑', '先伏低，再腾身扑出双爪', '12', 4, 189, 15, 'stay', { low: 1 }],
+    ['挠云爪', '低爪起手，跃身抓起敌人', 'f3', 4, 187, 6, 'lift'],
+    ['金尾绊', '贴地探爪，环尾扫倒', '4k', 5, 203, 12, 'slam', { low: 1 }],
+    ['团身回旋', '缩成毛球避开来招，翻身踢出', '5j', 8, 195, 7, 'slam', { avoid: 9, hop: 7 }],
+    ['踏铃三扑', '纵身连扑，最后俯冲追击', '137', 5, 227, 14, 'slam', { hop: 9, dive: 1 }],
+    ['猫拳上钩', '双爪交击，抬掌挑空', 'gh', 4, 182, 7, 'lift'],
+    ['绕足尾鞭', '压低身子，甩尾缠住对手', '4k', 5, 203, 4, 'pull', { low: 1 }],
+    ['九命铃舞', '爪、扑、回旋尾鞭接九连击', 'f2g1h3j5k', 4, 239, 20, 'slam', { avoid: 8 }],
+  ],
+);
 const slots = ['rush', 'dragon', 'slide', 'spin', 'special', 'link', 'branch', 'ultra'];
 const forms = Object.fromEntries([...slots, 'nova', 'powerP', 'powerK', 'powerQ'].map((n) => [n, 1]));
 const signature = specs.map((s) => s[4]);
@@ -411,19 +464,14 @@ const routes = [
   ['PPQ', '磁轨推城', '液压重打后再接一道贯穿炮', '216', [9, 7, 10], 233, 'slam', { beam: 1, armor: 1 }],
   ['KKP', '夺魄镰', '镰尖拖回对手，反手收割回血', '127', [8, 11, 7], 296, 'pull', { reap: 1 }],
   ['PKQ', '寒霜锁阵', '盾缘撞击，再用剑钉地冰封', '17', [8, 12], 228, 'stay', { root: 1, ground: 1 }],
-  [
-    'KPK',
-    '双影无间',
-    '交替换位连斩，影子追加一刀',
-    '1217',
-    [4, 5, 4, 9],
-    221,
-    'slam',
-    { blink: 2, echo: 1 },
-  ],
+  ['KPK', '双影无间', '交替换位连斩，影子追加一刀', '1217', [4, 5, 4, 9], 221, 'slam', { blink: 2, echo: 1 }],
   ['KKP', '金顶开山', '先扫后挑，末击震出石浪', '437', [6, 9, 11], 284, 'slam', { ground: 1 }],
   ['KPQ', '坠星序曲', '星环牵引，落星定身', '637', [8, 9, 7], 287, 'stay', { gravity: 1, root: 1 }],
 ];
+routes.push(
+  ['PKQ', '擒拿三式', '铲腿、挑棍再双手扣地', '437', [6, 8, 11], 239, 'slam', { ground: 1, crush: 1 }],
+  ['KKP', '铃尾翻扑', '扫尾翻身，腾空前扑接双爪', 'k53', [6, 5, 8], 205, 'lift', { hop: 5 }],
+);
 const keyCN = (k) => [...k].map((v) => ({ P: '拳', K: '腿', Q: '气' })[v]).join('');
 function technique(f) {
   const id = f.id,
@@ -445,7 +493,7 @@ function technique(f) {
     pose: frames[0],
     wind: keyPose(styles[id][4][2]),
     frames,
-    drive: [6, 10, 15, 13, 8, 5, 3, 7, 16, 4, 6][id],
+    drive: [6, 10, 15, 13, 8, 5, 3, 7, 16, 4, 6, 8, 13][id],
     opts,
     interval: 7,
     ending,
@@ -554,11 +602,12 @@ function attack(f, n) {
       name = arsenalNames[id][+leg + 1];
       s = 8 + st[8];
       reach = (leg ? 222 : 204) + st[9];
-      drive = 7;
       ph = leg ? st[5].slice(1) : st[5][0];
       ending = leg ? 'slam' : 'lift';
       wind = keyPose(st[4][+leg]);
-      opts = { armor: id === 5, crush: leg, echo: id === 2 };
+      const tune = meleeCharge[id];
+      drive = tune[+leg];
+      opts = { crush: leg, ...tune[2 + Number(leg)] };
     } else {
       const spec = specs[id][idx];
       [name, , ph, s, reach, drive, ending] = spec;
@@ -568,7 +617,17 @@ function attack(f, n) {
         fx('guard', 1.63, 0.72);
       }
       wind = keyPose(
-        opts.mirror ? '6' : opts.low ? '4' : opts.ground ? '6' : n === 'dragon' ? '0' : st[4][idx % 3],
+        opts.mirror && id === 11
+          ? 'd'
+          : opts.mirror
+            ? '6'
+            : opts.low
+              ? '4'
+              : opts.ground
+                ? '6'
+                : n === 'dragon'
+                  ? '0'
+                  : st[4][idx % 3],
       );
     }
     frames = [...ph].map(keyPose);
@@ -583,7 +642,7 @@ function attack(f, n) {
           powerK: [38, 37],
           spin: [38, 34],
         }[n] || frames;
-    interval = [7, 6, 8, 6, 7, 9, 8, 9, 5, 8, 8][id];
+    interval = [7, 6, 8, 6, 7, 9, 8, 9, 5, 8, 8, 8, 5][id];
     active = interval * frames.length;
     rec = superMove ? 24 : idx >= 5 && idx < 7 ? 14 : 17 + st[8];
     if (n === 'dragon') f.inv = Math.max(f.inv, s + 2);
@@ -628,6 +687,11 @@ function attack(f, n) {
     origin: f.x,
     from: f.dir,
   };
+  if (n === 'special' && id === 12) {
+    f.atk.beats = [6, 9, 7];
+    f.atk.active = 22;
+  }
+  if (id === 11 && n === 'spin') f.atk.wind = 3;
   f.block = f.low = false;
   f.dash = f.carry = 0;
 }
@@ -774,8 +838,9 @@ function runMove(f, p) {
                     : 8;
         if (n === 'tech') a.damage = a.last ? 14 : Math.ceil(13 / (count - 1));
         else if (!ult && n !== 'special' && !power) {
-          a.damage += a.last ? [1, 0, 0, -1, -1, 4, 0, 2, -2, 1, -1][id] : 0;
+          a.damage += a.last ? [1, 0, 0, -1, -1, 4, 0, 2, -2, 1, -1, 1, -1][id] : 0;
         }
+        if (id === 11 && a.revenge && a.last) a.damage += 9;
         a.push = a.last ? (a.ending === 'lift' ? 3.7 : a.ending === 'stay' ? 3.4 : 8) : 1.2;
         a.h =
           a.pose === 28 || (a.pose === 31 && o.ground)
@@ -787,6 +852,12 @@ function runMove(f, p) {
                 : o.hop
                   ? 92
                   : 125;
+        if (id === 11 && (a.pose === 10 || a.pose === 31)) a.h = 52;
+        if (id === 12 && (a.pose === 10 || a.pose === 28)) a.h = 40;
+        if (id === 12 && n === 'special') {
+          if (k === 1) f.vy = 6;
+          a.h = [69, 88, 44][k];
+        }
         if (
           o.blink &&
           k > 0 &&
@@ -820,7 +891,8 @@ function runMove(f, p) {
           dust(f, 10);
         }
         if (o.reap && !a.last && dist > 154) p.knock = -f.dir * 9;
-        if (o.gravity && !a.last && !p.inv && dist > 175 && dist < 440) p.knock = -f.dir * 13;
+        if (o.gravity && (!a.last || n === 'powerP') && !p.inv && dist > 175 && dist < 440)
+          p.knock = -f.dir * 13;
         fx('whoosh', 0.92 + 0.14 * (k % 4) + id * 0.021, 0.62);
       }
       if (a.reach)
@@ -997,7 +1069,7 @@ function computer(f, p) {
         Math.random() < [0, 0.05, 0.12, 0.174, 0.215][d] &&
         dist <
           (signature[f.id][4] === 0
-            ? [0, 0, 733, 0, 641, 806, 441, 613, 0, 465, 570][f.id]
+            ? [0, 0, 733, 0, 641, 806, 441, 613, 0, 465, 570, 360, 0][f.id]
             : signature[f.id][4] + 126)
       ) {
         emit(f, 'special');
@@ -1037,8 +1109,7 @@ function computer(f, p) {
           b.duck = 6;
           key = 'P';
         }
-        b.seq =
-          Math.random() < m.chain ? (d > 1 && Math.random() < [0, 0, 0.26, 0.54, 0.87][d] ? 5 : 2) : 0;
+        b.seq = Math.random() < m.chain ? (d > 1 && Math.random() < [0, 0, 0.26, 0.54, 0.87][d] ? 5 : 2) : 0;
         if (d >= 2 && !b.duck && Math.random() < 0.068 * d) {
           key = p.y > 45 ? 'dragon' : ['slide', 'rush', 'spin'][Math.floor(Math.random() * 3)];
           b.seq = 0;
@@ -1222,7 +1293,7 @@ function strike(f, p) {
   const crouch = p.atk?.opts.low || p.low || (p.id === 3 && p.atk && p.atk.pose === 24),
     hover = p.id === 10 && p.atk && !p.stun;
   const min = f.pursuit || a.ending === 'lift' ? -86 : hover ? 71 : -20,
-    max = crouch ? (p.id === 3 ? 92 : 128) : p.airHurt ? 268 : 237;
+    max = crouch ? ([3, 12].includes(p.id) ? 92 : 128) : p.airHurt ? 268 : p.id === 12 ? 189 : 237;
   if (dx < -20 || dx > a.reach || dy < min || dy > max) return;
   if (p.inv) {
     perfectEvade(p);
@@ -1241,7 +1312,15 @@ function intercept(f, p, a, dir, y) {
     p.guard = 100;
     p.knock = 0;
     b.revenge = true;
-    callMove(p, p.id === 7 ? '寒镜 · 反制' : '横江 · 返劲');
+    if (p.id === 11) {
+      b.frames = [25, 27, 26];
+      b.active = 3 * b.interval;
+      b.ending = 'slam';
+      b.drive = 12;
+      b.reach = 262;
+      trace(p, p.x, 111, 'badge', 24);
+    }
+    callMove(p, p.id === 11 ? '截击 · 缴械' : p.id === 7 ? '寒镜 · 反制' : '横江 · 返劲');
     barEnergy(p, 12);
     trace(p, p.x + 60 * p.dir, 117, 'counter', 18);
     if (a.n !== 'wave') {
@@ -1252,7 +1331,7 @@ function intercept(f, p, a, dir, y) {
     }
     fx('guard', 1.65);
     hitstop = 6;
-    return 'counter';
+    return p.id === 11 && a.n === 'wave' ? 'reflect' : 'counter';
   }
   if (b.armored && b.t <= b.s + 4) {
     b.armored = false;
@@ -1316,7 +1395,21 @@ function onHit(f, p, a, dir, y) {
     fin = a.last,
     kind = a.kind,
     ult = isSuper(n);
+  if (id === 12) pawContact(f, p, a);
+  if (id === 11 && kind === 'cordon') {
+    p.stun = Math.max(p.stun, 33);
+    p.knock = 0;
+    trace(f, p.x, 105, 'badge', 22);
+    callMove(f, '封锁 · 截停');
+  }
+  if (id === 4 && (kind === 'lotus' || (o.silk && !fin))) freeze(f, p, 32);
+  if (id === 6 && o.hook) {
+    p.knock = -dir * clamp((Math.abs(p.x - f.x) - 113) / 5, 0, 23);
+    trace(f, f.x + dir * 56, 110, 'chain', 17, p.x);
+  }
+  if (id === 1 && n === 'powerK' && fin) trace(f, p.x, 0, 'thunder', 17);
   if (id === 0 || id === 4) {
+    if (id === 0 && n === 'powerP') p.marks = 2;
     p.markTTL = 132;
     if (++p.marks >= 3) {
       p.marks = 0;
@@ -1329,7 +1422,7 @@ function onHit(f, p, a, dir, y) {
       }
     }
   }
-  if (id === 1 && f.y && !f.sparkCD) {
+  if (id === 1 && (f.y || (n === 'powerK' && fin)) && !f.sparkCD) {
     extra(f, p, 'bolt', 5, 5);
     f.sparkCD = 10;
   }
@@ -1350,7 +1443,7 @@ function onHit(f, p, a, dir, y) {
       }
     }
   }
-  if (id === 7 && (a.revenge || kind === 'icepath' || (kind === 'charged' && a.part === 0)) && !p.roots)
+  if (id === 7 && (a.revenge || kind === 'icepath' || (kind === 'shard' && a.part === 0)) && !p.roots)
     freeze(f, p, 30);
   if (id === 8 && o.echo && fin) extra(f, p, 'shadow', 8, 6);
   if (id === 9 && Math.abs(p.x - f.x) > 185 && n !== 'wave') {
@@ -1551,7 +1644,7 @@ function projectile(f, props) {
     x: f.x + f.dir * 87,
     y: 116,
     dir: f.dir,
-    speed: [10.9, 15.1, 17, 13, 10, 16, 11, 11.7, 19, 10, 8][id],
+    speed: [10.9, 15.1, 17, 13, 10, 16, 11, 11.7, 19, 10, 8, 14.8, 12.5][id],
     vy: 0,
     age: 0,
     life: 123,
@@ -1568,7 +1661,9 @@ function castGroup(f, kind) {
     heavy = kind !== 'basic',
     charged = kind === 'charged',
     target = fs[1 - f.i];
-  if (kind === 'rail' || (charged && id === 5)) {
+  if (charged || kind === 'cordon') {
+    castWeapon(f, kind, target);
+  } else if (kind === 'rail') {
     f.knock = -f.dir * 6;
     for (let j = 0; j < 3; j++)
       projectile(f, {
@@ -1578,7 +1673,7 @@ function castGroup(f, kind) {
         beam: true,
         y: 135,
         x: f.x + f.dir * 133,
-        damage: charged ? 10 : 13,
+        damage: 13,
         heavy: true,
         speed: 0,
       });
@@ -1600,17 +1695,17 @@ function castGroup(f, kind) {
         pillar: true,
         heavy: true,
       });
-  } else if (kind === 'boomerang' || (charged && [3, 6].includes(id))) {
+  } else if (kind === 'boomerang') {
     projectile(f, {
       kind: 'boomerang',
       speed: 16,
       y: 96,
-      damage: kind === 'boomerang' ? 17 : 14,
+      damage: 17,
       returning: true,
       heavy: true,
     });
   } else {
-    let count = heavy ? (id === 8 ? 5 : id === 0 || id === 7 ? 1 : 3) : 1;
+    const count = heavy ? 3 : 1;
     for (let j = 0; j < count; j++) {
       let y = id === 9 ? 33 : id === 3 ? 67 : id === 7 ? 79 : 117,
         vy = 0,
@@ -1624,7 +1719,7 @@ function castGroup(f, kind) {
       projectile(f, {
         kind,
         part: j,
-        damage: !heavy ? 11 : count === 1 ? 27 : count === 5 ? 7 : charged ? 10 : 12,
+        damage: heavy ? 12 : 11,
         heavy,
         y,
         vy,
@@ -1639,8 +1734,10 @@ function castGroup(f, kind) {
   fx(heavy ? 'blast' : 'whoosh', id === 5 ? 0.69 : id === 8 ? 1.87 : 1.1, heavy ? 0.76 : 0.86);
 }
 function updateShots() {
+  iceDefense();
   for (let i = 0; i < bullets.length; i++) {
     const s = bullets[i];
+    if (!s.life) continue;
     if (s.delay > 0) {
       s.delay--;
       continue;
@@ -1650,9 +1747,9 @@ function updateShots() {
       target = sign(p.x - s.x);
     s.age++;
     s.life--;
+    if (s.pattern && !advanceWeapon(s, f, p)) continue;
     if (s.field) {
-      if (Math.abs(s.x - p.x) < 245 && !p.inv && !p.down && !p.block && !p.roll)
-        p.x = lerp(p.x, s.x, 0.096);
+      if (Math.abs(s.x - p.x) < 245 && !p.inv && !p.down && !p.block && !p.roll) p.x = lerp(p.x, s.x, 0.096);
       if (![13, 28, 44].includes(s.age)) continue;
       s.part = (s.age - 13) / 15;
       trace(f, s.x, s.y, 'pulse', 17);
@@ -1688,10 +1785,10 @@ function updateShots() {
       dy = s.y - p.y;
     const contactX = s.beam
       ? dx >= -95 && dx < 815
-      : Math.abs(dx) < (s.field ? 139 : s.pillar ? 90 : s.wide ? 99 : 72);
+      : Math.abs(dx) < (s.radius ?? (s.field ? 139 : s.pillar ? 90 : s.wide ? 99 : 72));
     const contactY =
-      dy > (s.pillar ? -100 : s.heavy ? -44 : -19) &&
-      dy < (p.atk?.opts?.low ? 99 : p.low ? 132 : 225) &&
+      dy > (s.tall ? -224 : s.pillar ? -100 : s.heavy ? -44 : -19) &&
+      dy < (p.atk?.opts?.low ? 99 : p.low ? (p.id === 12 ? 99 : 132) : p.id === 12 ? 189 : 225) &&
       !(p.id === 10 && p.atk && s.ground);
     if (s.life && !s.spent && contactX && contactY && p.inv) perfectEvade(p);
     if (s.life && !s.spent && contactX && contactY && !p.inv && !p.down && !p.slam) {
@@ -1701,6 +1798,9 @@ function updateShots() {
         {
           n: 'wave',
           kind: s.kind,
+          opts: { crush: s.crush },
+          ending: s.launch ? 'lift' : 'stay',
+          last: !!s.launch,
           back: s.back,
           part: s.part,
           damage: s.damage,
@@ -1719,6 +1819,11 @@ function updateShots() {
         s.heavy = true;
         s.life = 90;
         s.field = s.beam = s.returning = s.pillar = s.homing = s.spent = false;
+        s.pattern = '';
+        s.vy = 0;
+        s.arm = 0;
+        s.radius = 72;
+        s.launch = s.crush = s.ground = s.tall = s.bounce = false;
         s.kind = 'reflected';
         s.y = 116;
         s.age = 0;
@@ -1736,6 +1841,10 @@ function updateShots() {
         !b.delay &&
         !b.field &&
         !b.pillar &&
+        b.pattern !== 'wall' &&
+        !(b.age < b.arm) &&
+        !['cordon', 'cinder', 'lotus', 'storm'].includes(b.pattern) &&
+        !['cordon', 'cinder', 'lotus', 'storm'].includes(s.pattern) &&
         b.owner !== f &&
         Math.abs(b.x - s.x) < 66 &&
         Math.abs(b.y - s.y) < 68

@@ -1,3 +1,6 @@
 * text=auto eol=lf
 src/assets.js -diff
 *.jpg binary
+*.webp binary
+
+*.png binary

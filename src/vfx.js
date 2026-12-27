@@ -79,8 +79,7 @@ function burst(x, y, id, big, dir = 1, fin = false) {
       rand(13, fin ? 36 : 24),
     );
   }
-  if ((big || fin) && !block)
-    pulse = { x, y, dir, color: p.accent, strong: fin, t: 0, life: fin ? 21 : 12 };
+  if ((big || fin) && !block) pulse = { x, y, dir, color: p.accent, strong: fin, t: 0, life: fin ? 21 : 12 };
 }
 function advanceSparks() {
   let live = 0;
@@ -211,10 +210,7 @@ function renderAura() {
       oval(0, 0, r, 8 + r * 0.085, null, c.tint, l * 4.8);
       for (let j = 0; j < 7; j++) {
         const u = (j - 3) * r * 0.32;
-        poly(
-          [u * 0.72, 1, u * 1.37, -(j % 2 ? 53 : 28) * l, u, -2],
-          j % 2 ? c.accent + 'ac' : c.tint + 'a0',
-        );
+        poly([u * 0.72, 1, u * 1.37, -(j % 2 ? 53 : 28) * l, u, -2], j % 2 ? c.accent + 'ac' : c.tint + 'a0');
       }
     } else if (k === 'launch' || k === 'smash') {
       if (k === 'smash') {
@@ -513,6 +509,10 @@ function paintShot(s) {
   g.save();
   g.translate(s.x, -s.y);
   g.scale(s.dir, 1);
+  if (weaponShot(s, c, t)) {
+    g.restore();
+    return;
+  }
   if (s.heavy && !s.field) g.scale(s.wide ? 1.65 : 1.24, s.wide ? 1.65 : 1.24);
   shine(0, 0, 71, c.accent, 0.55);
   switch (id) {
@@ -584,25 +584,28 @@ function bodyFx(f) {
     const attacker = fs[1 - f.i],
       col = FIGHTERS[attacker.id];
     for (let j = 0; j < f.marks; j++)
-      star(
-        f.x - 7 + j * 17,
-        -f.y - 233 + 3 * Math.cos(anim * 0.15 + j),
-        10,
-        col.tint,
-        attacker.id === 4 ? 5 : 4,
-        0.55,
-        anim * 0.06,
-      );
+      if (attacker.id === 12) printPaw(f.x - 19 + j * 20, -f.y - baseH[f.id] - 19, 11, 0.16, col.tint);
+      else
+        star(
+          f.x - 7 + j * 17,
+          -f.y - 233 + 3 * Math.cos(anim * 0.15 + j),
+          10,
+          col.tint,
+          attacker.id === 4 ? 5 : 4,
+          0.55,
+          anim * 0.06,
+        );
   }
   if (!a) return;
   g.save();
   g.translate(f.x, -f.y);
   g.scale(f.dir, 1);
-  if (a.armored || (a.opts.mirror && a.t < a.s))
-    facet(27, -121, 105, 6, PI / 6, c.accent + '22', c.tint, 3);
+  if (a.armored || (a.opts.mirror && a.t < a.s)) facet(27, -121, 105, 6, PI / 6, c.accent + '22', c.tint, 3);
   if (a.t < a.s || (a.ending === 'cast' && a.t <= a.s + a.active)) {
     let v = clamp(a.t / a.s, 0, 1),
       id = f.id;
+    if (id === 11 && a.opts.mirror) policeShield(66, -121, 44 + 39 * v);
+    if (id === 12 && a.ending === 'cast') catBell(48, -94, 8 + 16 * v, 0.18);
     if (id === 10) orbit(64, -130, 36 + v * 39, anim * 0.04, c, true);
     if (id === 5 && a.ending === 'cast') {
       line([91, -135, 740, -135], '#d6ff866c', 1.6);
@@ -630,6 +633,10 @@ function paintTraces() {
     g.translate(q.x, -q.y);
     g.scale(q.dir, 1);
     g.globalAlpha = Math.min(1, 1.8 * v) * (k === 'hit' ? 0.58 : k === 'slash' ? 0.81 : 1);
+    if (impactDetail(q, u, c)) {
+      g.restore();
+      continue;
+    }
     if (k === 'cue') {
       g.globalAlpha *= 0.7;
       for (let j = 0; j < 6; j++) {
@@ -750,9 +757,8 @@ function paintTraces() {
       const r = (35 + u * 58) * sz;
       g.globalAlpha *= 0.83;
       if (id === 0) fireTail(14, -14, r * 0.56, u, c);
-      else if (id === 1 || id === 8) bolt(-32, -r, 22, r * 0.58, c, q.life, 0.66);
-      else if (id === 2 || id === 3)
-        for (let j = 0; j < (id === 2 ? 1 : 3); j++) slash(0, j * 18 - 15, 103 + u * 48, -0.84, -9, 13, c);
+      else if (id === 1) bolt(-32, -r, 22, r * 0.58, c, q.life, 0.66);
+      else if (id === 2) slash(0, -15, 103 + u * 48, -0.84, -9, 13, c);
       else if (id === 4) blossom(0, 0, r, u, c, 1.33);
       else if (id === 5) facet(0, 0, r * 0.95, 6, 0.52, null, c.tint, 6 * v);
       else if (id === 6) crescent(0, 0, r, 2.4 + u, c);
@@ -761,8 +767,7 @@ function paintTraces() {
           g.rotate(tau / 7);
           crystal(0, -r * 0.35, 8, r * 0.57);
         }
-      else if (id === 9)
-        for (let j = 0; j < 2; j++) oval(0, 0, r - j * 17, r - j * 17, null, c.light, 4 * v);
+      else if (id === 9) for (let j = 0; j < 2; j++) oval(0, 0, r - j * 17, r - j * 17, null, c.light, 4 * v);
       else if (id === 10) star(0, 0, r, c.tint, 6, 0.14, u);
     } else if (k === 'beam') {
       const x2 = Math.abs(q.end - q.x),
@@ -854,7 +859,8 @@ function grandStage() {
     g.translate(f.x + f.dir * z, -100);
     g.scale(f.dir, 1);
     g.globalAlpha = k * 0.83;
-    if (id === 0) {
+    if (id >= 11) finisherBackdrop(id, t, c);
+    else if (id === 0) {
       for (let j = 0; j < 14; j++) {
         let x = (j - 7) * 68,
           hh = 112 + 120 * Math.sin(33 * j + t * 8) ** 2;
@@ -936,7 +942,7 @@ function actor(f) {
     g.save();
     g.translate(f.x, -90 - Math.sin(a * PI) * 18);
     g.rotate(f.rollDir * tau * a);
-    sprite(f.id, f.id === 3 ? 29 : 11, 0, 75, f.dir, 0.86, false);
+    sprite(f.id, f.id === 3 || f.id === 12 ? 29 : 11, 0, 75, f.dir, 0.86, false);
     g.restore();
   } else if (f.airHurt && state === 'play') {
     g.save();

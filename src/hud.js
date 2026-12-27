@@ -271,16 +271,7 @@ function superScreen() {
   head(f.id, -d * 231, 273, 268, 235, d);
   g.restore();
   txt(p.ult, d * 101, 251, 63, milk, 'center', 0.17, 7);
-  txt(
-    f.atk && f.atk.n === 'nova' ? '超  必  杀' : '必  杀  技',
-    d * 97,
-    303,
-    21,
-    p.tint,
-    'center',
-    0.08,
-    3,
-  );
+  txt(f.atk && f.atk.n === 'nova' ? '超  必  杀' : '必  杀  技', d * 97, 303, 21, p.tint, 'center', 0.08, 3);
   g.restore();
 }
 const commandsList = ['P', 'K', 'G', 'Q', 'U', 'E'],
@@ -294,12 +285,24 @@ function keyboardBar() {
       pad = pads[i],
       left = M - bw / 2 + i * w,
       accent = i ? ice : gold;
-    const keys = local && !i ? 'FGHRTY' : 'JKLUIO',
+    const row = keyLabels(i),
+      keys = row.slice(4),
       start = local ? 117 : 195;
     let y = 550,
       spacing = (w - start - (local ? 8 : 90)) / 6;
     if (local) txt(i + 1 + 'P', left + 16, y, 18, accent, 'left', 0.1);
-    txt(i ? '←↑↓→' : 'WASD', left + (local ? 80 : 62), y, local ? 17 : 20, accent);
+    txt(
+      row.slice(0, 4).join(''),
+      left + (local ? 80 : 62),
+      y,
+      local ? 17 : 20,
+      accent,
+      'center',
+      0,
+      0,
+      800,
+      local ? 74 : 109,
+    );
     if (!local) txt('移动', left + 136, y, 18, milk);
     for (let j = 0; j < 6; j++) {
       let x = left + start + (j + 0.5) * spacing,
@@ -321,7 +324,7 @@ function keyboardBar() {
         5,
         1.2,
       );
-      txt(keys[j], kx, y, 19, pressed ? ink : col, 'center', 0.03);
+      txt(keys[j], kx, y, 19, pressed ? ink : col, 'center', 0.03, 0, 800, local ? 24 : 32);
       txt(
         k === 'E' && hasPressure(f) ? '解' : commandNames[j],
         x + (local ? 15 : 23),
@@ -344,6 +347,24 @@ function liveGuide() {
   const touch = showTouch(),
     f = fs[0],
     log = pads[0].log;
+  if (!training && !touch) {
+    // The starter combo and directional special follow the two fighters independently.
+    const span = Math.min(W - 52, 1140);
+    for (let i = 0; i < (local ? 2 : 1); i++) {
+      if (!local && log.length && anim - log[log.length - 1].at < 75) continue;
+      const a = fs[i],
+        x = local ? M + ((i ? 1 : -1) * span) / 4 : M,
+        y = 493;
+      const combo = moveKeys(routes[a.id][0], i),
+        special = pcKeys('→气', i, a.dir).join(' · ');
+      const w = Math.min(local ? span / 2 - 23 : 603, 540);
+      slab(x, y, w, 35, '#050d23ca', '#92b5e63d', 6, 1);
+      const color = i ? ice : gold;
+      txt(routes[a.id][1] + '   ' + combo, x - w * 0.239, y, 17, color, 'center', 0, 0, 800, w * 0.45);
+      line([x, y - 9, x, y + 9], '#779ccd99', 1);
+      txt(specs[a.id][4][0] + '   ' + special, x + w * 0.24, y, 17, milk, 'center', 0, 0, 740, w * 0.44);
+    }
+  }
   if (training) {
     const [name, hint] = lessons()[lesson],
       done = lessonDone;
@@ -384,7 +405,7 @@ function liveGuide() {
           4,
           1,
         );
-        txt(keyCN(code[j]), start + 15 + j * 37, y + 14, 16, active ? ink : milk);
+        txt(moveKeys(code[j]), start + 15 + j * 37, y + 14, 16, active ? ink : milk);
       }
     } else txt(hint, x, y + 14, 17, paper, 'center', 0, 0, 700, w - 44);
     for (let d of [-1, 1]) {
@@ -411,6 +432,7 @@ function liveGuide() {
       x = touch ? M - 109 : M,
       y = training ? 418 : touch ? 545 : 483;
     slab(x, y, Math.max(98, 24 * data.length + 32), 36, '#041127dc', '#7da4cc80', 9, 1);
-    directions(data, x, y, 1, 19);
+    if (touch) directions(data, x, y, 1, 19);
+    else drawKeySequence(data, x, y, 1, 24 * data.length + 15, 0);
   }
 }

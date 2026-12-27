@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.nightbreak.forge" android:versionCode="5" android:versionName="5.0">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+ <application android:label="极夜对决·十三斗士" android:icon="@mipmap/launcher" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+  <activity android:name=".Arena" android:screenOrientation="sensorLandscape" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+ </application>
+</manifest>

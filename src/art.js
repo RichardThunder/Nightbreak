@@ -204,7 +204,7 @@ function moto(x, y) {
     line([a, y, a + d * 62, y], grad(a, y, a + d * 64, y, '#ffce45', '#ffce4500'), 2);
     slab(a, y, 7, 7, gold, null, 3);
   }
-  txt('兵  器  觉  醒', x, y, 19, gold, 'center', 0.14, 3);
+  txt('十  三  斗  士', x, y, 19, gold, 'center', 0.14, 3);
 }
 function skybits(hot = false) {
   let warm = hot || stageScene() === 1;
@@ -224,15 +224,15 @@ function skybits(hot = false) {
 function fighterSheet(id) {
   return id < 2 ? id : id >= 6 ? id + 2 : id + 1;
 }
-const baseH = [228, 225, 235, 191, 222, 238, 227, 243, 229, 236, 227];
+const baseH = [228, 225, 235, 191, 222, 238, 227, 243, 229, 236, 227, 233, 172];
 const pin = [
   [
-    0.5, 0.5, 0.48, 0.5, 0.5, 0.405, 0.4, 0.49, 0.39, 0.3, 0.23, 0.46, 0.5, 0.45, 0.55, 0.55, 0.5, 0.49,
-    0.5, 0.5, 0.4, 0.28, 0.31, 0.5,
+    0.5, 0.5, 0.48, 0.5, 0.5, 0.405, 0.4, 0.49, 0.39, 0.3, 0.23, 0.46, 0.5, 0.45, 0.55, 0.55, 0.5, 0.49, 0.5,
+    0.5, 0.4, 0.28, 0.31, 0.5,
   ],
   [
-    0.5, 0.5, 0.5, 0.52, 0.53, 0.4, 0.4, 0.52, 0.44, 0.38, 0.26, 0.55, 0.55, 0.43, 0.54, 0.55, 0.5, 0.5,
-    0.52, 0.49, 0.44, 0.32, 0.31, 0.5,
+    0.5, 0.5, 0.5, 0.52, 0.53, 0.4, 0.4, 0.52, 0.44, 0.38, 0.26, 0.55, 0.55, 0.43, 0.54, 0.55, 0.5, 0.5, 0.52,
+    0.49, 0.44, 0.32, 0.31, 0.5,
   ],
   [0.43, 0.44, 0.49, 0.5, 0.5, 0.31, 0.31, 0.5, 0.4, 0.33, 0.25, 0.5, 0.53, 0.42, 0.5, 0.5],
   [0.43, 0.45, 0.45, 0.44, 0.42, 0.37, 0.36, 0.44, 0.46, 0.38, 0.32, 0.45, 0.42, 0.4, 0.48, 0.5],
@@ -330,6 +330,7 @@ function attackOffset(f) {
 }
 
 function sprite(id, pose, x, y, dir = 1, size = 1, flash = false) {
+  if (id >= 11) return castSprite(id, pose, x, y, dir, size, flash);
   if (pose >= 24) return newFrame(id, pose, x, y, dir, size, flash);
 
   let [sheet, p] = frame(id, pose);
@@ -384,6 +385,7 @@ function sprite(id, pose, x, y, dir = 1, size = 1, flash = false) {
   g.restore();
 }
 function head(id, x, y, w, h, dir = 1) {
+  if (id >= 11) return castHead(id, x, y, w, h, dir);
   let k = fighterSheet(id),
     [u, v, b, d] = atlas[k][0];
   const [cx, cy, z] = [
@@ -447,7 +449,8 @@ function guide() {
   const id = local && guidePlayer && state !== 'menu' ? pref.cpu : pref.who,
     w = Math.min(963, W - 65),
     left = M - w / 2,
-    side = state !== 'menu' && state !== 'select' ? fs[guidePlayer].dir : 1;
+    side = state !== 'menu' && state !== 'select' ? fs[guidePlayer].dir : guidePlayer ? -1 : 1;
+  const pc = !showTouch();
   const hero = FIGHTERS[id],
     m = specs[id],
     names = arsenalNames[id];
@@ -486,9 +489,9 @@ function guide() {
       move(6, '拳腿'),
       ['连续挑空', '拳拳拳', '近身命中后连按，腿腿腿也能挑空'],
       ['浮空追击', '↓拳拳拳腿', '挑空后继续点按，自动跳起追击'],
-      [names[1], '长按拳', '蓄力挑空，可继续追击'],
-      [names[2], '长按腿', '蓄力破防，击倒对手'],
-      [names[3], '长按气', '蓄满松开，短按为「' + names[0] + '」'],
+      [names[1], '长按拳', chargedMoves[id][1]],
+      [names[2], '长按腿', chargedMoves[id][3]],
+      [names[3], '长按气', chargedMoves[id][5]],
     ],
     [
       move(0, '↓↘→拳'),
@@ -497,6 +500,7 @@ function guide() {
       move(3, '↓↙←腿'),
       move(4, '↓↘→气', ' · 25 能量'),
       move(7, '↓↘→↓↘→拳', ' · 满能量'),
+      [names[0], '气', '轻点发射，长按蓄力可改变招式'],
       ['一键必杀', '绝', '满能量直接释放，威力略低于超必杀'],
     ],
     [
@@ -516,7 +520,21 @@ function guide() {
     '摇杆沿箭头滑动再按攻击。斜向可省略，也能直接用快捷出招。',
     '翻滚冷却 0.9 秒，受击解围冷却 4 秒。完美格挡后有约半秒可反击。',
   ];
-  txt(hero.name + '    /    ' + styles[id][1], M, 124, 22, hero.tint, 'center', 0.035, 2, 900, w - 72);
+  txt(
+    (pc ? (local ? guidePlayer + 1 + 'P  ' : '') + (side > 0 ? '朝右  ' : '朝左  ') : '') +
+      hero.name +
+      '    /    ' +
+      styles[id][1],
+    M,
+    124,
+    22,
+    hero.tint,
+    'center',
+    0.035,
+    2,
+    900,
+    w - 72,
+  );
   const dy = rows.length === 8 ? 40 : 45;
   rows.forEach(([title, code, info], j) => {
     let y = 166 + dy * j,
@@ -526,11 +544,58 @@ function guide() {
         (manual === 2 && j === 4) ||
         (manual === 3 && j === 5);
     slab(M, y, w - 55, dy - 4, hi ? '#213858' : j % 2 ? '#101e38' : '#0c182d', hi ? '#497ba4' : null, 9, 1);
-    txt(title, left + w * 0.151, y, 22, hi ? gold : milk, 'center', 0.04, 0, 900, w * 0.209);
-    directions(code, left + w * 0.38, y, side, 22);
-    txt(info, left + w * 0.518, y, 20, '#f1f7ff', 'left', 0, 0, 650, w * 0.417);
+    txt(
+      title,
+      left + w * (pc ? 0.125 : 0.151),
+      y,
+      pc ? 20 : 22,
+      hi ? gold : milk,
+      'center',
+      0.04,
+      0,
+      900,
+      w * (pc ? 0.161 : 0.209),
+    );
+    directions(
+      code,
+      left + w * (pc ? 0.31 : 0.38),
+      y,
+      side,
+      pc ? Math.min(20, (w * 0.153) / code.length - 4) : 22,
+    );
+    if (pc) drawKeySequence(code, left + w * 0.512, y, side, w * 0.233);
+    txt(
+      info,
+      left + w * (pc ? 0.644 : 0.518),
+      y,
+      pc ? 18 : 20,
+      '#f1f7ff',
+      'left',
+      0,
+      0,
+      650,
+      w * (pc ? 0.308 : 0.417),
+    );
   });
-  txt(hints[manual], M, 491, 19, '#cde5ff', 'center', 0, 0, 700, w - 71);
+  txt(
+    pc
+      ? [
+          '从左到右依次轻按键帽，方向后 0.6 秒内按攻击。换边后前后键自动对调。',
+          '连段要贴近对手，上一击命中时接下一键。按住约 0.6 秒，蓄满松开。',
+          '逐个键帽依次按，+ 表示同时按。斜向用两键一起按，也可切到快捷出招。',
+          '防守反击要先松开防御键。连按两次方向键冲刺，按闪可翻滚或解围。',
+        ][manual]
+      : hints[manual],
+    M,
+    491,
+    19,
+    '#cde5ff',
+    'center',
+    0,
+    0,
+    700,
+    w - 71,
+  );
   if (local && state !== 'menu') {
     flashBtn(
       M - 275,
@@ -541,21 +606,10 @@ function guide() {
       () => (guidePlayer = 1 - guidePlayer),
       false,
     );
-    txt(
-      guidePlayer ? '2P   J 拳  K 腿  L 防   U 气  I 绝  O 闪' : '1P   F 拳  G 腿  H 防   R 气  T 绝  Y 闪',
-      M + 264,
-      536,
-      18,
-      ice,
-      'center',
-      0,
-      0,
-      750,
-      282,
-    );
-  }
-  if (!local || state === 'menu') {
-    flashBtn(M - 272, 536, 192, 45, '操作键位', keyPanel, false);
+    flashBtn(M + 272, 536, 192, 45, '键位设置', keyPanel, false);
+  } else {
+    flashBtn(M - 272, 536, 192, 45, '键位设置', keyPanel, false);
+    if (pc) txt('← → 翻页   /   H 改键', M + 270, 536, 17, ice);
   }
   flashBtn(M, 536, 212, 47, '返 回', back);
 }

@@ -39,7 +39,8 @@ function choose(i = mode) {
   go('select');
 }
 function back() {
-  if (overlay === 'help' || overlay === 'settings' || overlay === 'keys') {
+  if (overlay === 'keys') return closeKeys();
+  if (overlay === 'help' || overlay === 'settings') {
     overlay = ['play', 'intro'].includes(state) ? 'pause' : '';
   } else if (overlay) pause(false);
   else if (state === 'result') choose();
@@ -196,16 +197,17 @@ function healPlayer(frac) {
   }
 }
 function lessons() {
-  const f = pref.who;
+  const f = pref.who,
+    hint = (cmd) => (showTouch() ? cmd : pcKeys(cmd).join(' · '));
   return [
-    ['自由练习', '试试 ' + keyCN(routes[f][0]) + ' · ' + routes[f][1]],
-    ['连续命中', '近身连点三次拳，打出 3 连击'],
-    [routes[f][1], '近身依次按 ' + keyCN(routes[f][0]) + '，用专属连段命中'],
-    ['蓄力挑空', '长按拳至蓄满，松开命中'],
-    ['空中追击', '下＋拳挑空，立即连按拳追击'],
-    ['反弹气弹', '气弹碰到前一瞬按防'],
-    ['必杀收尾', '靠近后按绝，命中对手'],
-    ['极限闪避', '气弹贴近前按闪，成功后可提前反击'],
+    ['自由练习', '试试 ' + moveKeys(routes[f][0]) + ' · ' + routes[f][1]],
+    ['连续命中', '近身按 ' + hint('拳拳拳') + '，打出 3 连击'],
+    [routes[f][1], '近身依次按 ' + moveKeys(routes[f][0]) + '，用专属连段命中'],
+    ['蓄力挑空', '长按 ' + hint('拳') + ' 至蓄满，松开命中'],
+    ['空中追击', '按 ' + hint('↓拳') + ' 挑空，再连按 ' + hint('拳') + ' 追击'],
+    ['反弹气弹', '气弹碰到前一瞬按 ' + hint('防')],
+    ['必杀收尾', '靠近后按 ' + hint('绝') + '，命中对手'],
+    ['极限闪避', '气弹贴近前按 ' + hint('闪') + '，成功后可反击'],
   ];
 }
 function setLesson(n) {

@@ -142,6 +142,32 @@ FIGHTERS.push(
     shot: 15.0,
   },
 );
+FIGHTERS.push(
+  {
+    name: '龙队',
+    tag: '警棍 · 格挡反制',
+    ult: '雷霆封锁',
+    accent: '#379aff',
+    tint: '#74e7ff',
+    light: '#eafcff',
+    dark: '#173a84',
+    pace: 5.35,
+    wave: 75,
+    shot: 14.8,
+  },
+  {
+    name: '崽治',
+    tag: '环尾 · 伏击连扑',
+    ult: '九命铃舞',
+    accent: '#ffac28',
+    tint: '#ffde78',
+    light: '#fffce9',
+    dark: '#236e77',
+    pace: 6.55,
+    wave: 68,
+    shot: 12.5,
+  },
+);
 function waveCooldown(id) {
   return FIGHTERS[id].wave ?? (id === 4 ? 64 : 84);
 }
@@ -175,12 +201,14 @@ try {
 } catch (e) {}
 for (let key of ['controls', 'visual']) if (![0, 1, 2].includes(pref[key])) pref[key] = 0;
 for (let key of ['music', 'effects'])
-  if (!Number.isFinite(pref[key]) || pref[key] < 0 || pref[key] > 100)
-    pref[key] = key === 'music' ? 55 : 80;
+  if (!Number.isFinite(pref[key]) || pref[key] < 0 || pref[key] > 100) pref[key] = key === 'music' ? 55 : 80;
 function save() {
   try {
     localStorage.setItem('nightbreak-1', JSON.stringify(pref));
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 let state = 'menu',
   overlay = '',
@@ -218,6 +246,7 @@ const pic = files.map((s) => {
   return n;
 });
 const native =
+  location.pathname === '/android_asset/index.html' ||
   /; wv\)/i.test(navigator.userAgent) ||
   /Version\/4\.0.*Chrome\/.*Mobile Safari/i.test(navigator.userAgent);
 function resize() {

@@ -1,4 +1,6 @@
 (() => {
+  const roster = FIGHTERS.length,
+    gamesPerLevel = roster * (roster - 1);
   let totals = [],
     flags = [],
     games = 0,
@@ -13,10 +15,10 @@
       combos = 0,
       timeouts = 0,
       duration = 0;
-    for (let idx = 0; idx < 110; idx++) {
-      let hero = idx % 11;
+    for (let idx = 0; idx < gamesPerLevel; idx++) {
+      let hero = idx % roster;
       choose(0);
-      Object.assign(pref, { lv, who: hero, cpu: (hero + Math.floor(idx / 11) + 1) % 11 });
+      Object.assign(pref, { lv, who: hero, cpu: (hero + Math.floor(idx / roster) + 1) % roster });
       start();
       games++;
       for (let i = 0; i < 10000; i++) {
@@ -60,7 +62,13 @@
         if (i === 9999) flags.push([lv, hero]);
       }
     }
-    totals.push([lv, victories, (duration / 6600).toFixed(1), timeouts, (combos / 110).toFixed(2)]);
+    totals.push([
+      lv,
+      victories,
+      (duration / (60 * gamesPerLevel)).toFixed(1),
+      timeouts,
+      (combos / gamesPerLevel).toFixed(2),
+    ]);
   }
   Math.random = rnd;
   return { games, t, totals, flags, peak };

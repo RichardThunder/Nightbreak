@@ -4,14 +4,9 @@ const fingers = new Map(),
   stickY = 465;
 let draggingSound = null;
 let joy = { id: null, dx: 0, dy: 0 },
-  touchMode = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
+  touchMode = native || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
 const showTouch = () => !local && (pref.controls === 2 || (pref.controls === 0 && touchMode));
 const pads = [{}, {}];
-const lone = { KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right' };
-const arrowsMap = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
-const rightKeys = { ...arrowsMap, KeyJ: 'P', KeyK: 'K', KeyL: 'G', KeyU: 'Q', KeyI: 'U', KeyO: 'E' };
-const leftKeys = { ...lone, KeyF: 'P', KeyG: 'K', KeyH: 'G', KeyR: 'Q', KeyT: 'U', KeyY: 'E' };
-const binding = { ...lone, ...rightKeys, Space: 'G', ShiftLeft: 'E' };
 function clearInput() {
   draggingSound = null;
   fingers.clear();
@@ -57,7 +52,7 @@ function readMotion(k, i = 0) {
   const long = str(85),
     short = str(52);
   if (k !== 'Q' && /23?6[31]?23?6$/.test(long)) return 'nova';
-  if (k === 'P' && /6[31]?23$/.test(short)) return 'dragon';
+  if (k === 'P' && /6[31]?23[26]?$/.test(short)) return 'dragon';
   if (/23?6$/.test(short)) return k === 'Q' ? 'special' : k === 'P' ? 'rush' : 'slide';
   if (k === 'K' && /21?4$/.test(short)) return 'spin';
   const d = end.d === 3 ? 6 : end.d === 1 ? 4 : end.d;
@@ -224,7 +219,7 @@ cv.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (!ready || e.button > 0) return;
   audioStart();
-  if (e.pointerType === 'touch') touchMode = true;
+  if (native || e.pointerType === 'touch') touchMode = true;
   let [x, y] = point(e),
     fun = zoneAt(x, y);
   if (overlay === 'settings' && x >= M - 82 && x <= M + 125) {
@@ -314,6 +309,10 @@ function adjust(k, n) {
 for (let ev of ['contextmenu', 'selectstart', 'dragstart', 'touchmove'])
   document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 function uiKey(code) {
+  if (overlay === 'keys') {
+    editKey(code);
+    return true;
+  }
   const dir = {
       ArrowLeft: -1,
       ArrowRight: 1,
@@ -336,7 +335,7 @@ function uiKey(code) {
   if (overlay) {
     if (code === 'KeyB' && overlay === 'pause') help();
     else if (code === 'KeyC' && overlay === 'pause') settings();
-    else if (code === 'KeyH' && overlay === 'pause') keyPanel();
+    else if (code === 'KeyH' && ['pause', 'settings', 'help'].includes(overlay)) keyPanel();
     else if (overlay === 'help' && dir) manual = (manual + dir + 4) % 4;
     else if (overlay === 'help' && local && code === 'Tab') guidePlayer = 1 - guidePlayer;
     else if (overlay === 'settings' && dir) settingKey(code, dir);
@@ -357,7 +356,7 @@ function uiKey(code) {
     if (dir) {
       let v = focusSide ? pref.cpu : pref.who,
         n = FIGHTERS.length;
-      let step = ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(code) ? 4 : 1;
+      let step = ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(code) ? 5 : 1;
       pick((v + n + dir * step) % n, false);
     }
     if (['KeyJ', 'KeyK'].includes(code)) {
@@ -381,9 +380,16 @@ function uiKey(code) {
     if (enter) start();
     return true;
   }
-  if (training && /^(KeyR|KeyN|KeyB|Tab)$/.test(code)) {
+  if (
+    code === 'KeyB' &&
+    (!local || (!leftKeys[code] && !rightKeys[code])) &&
+    ['intro', 'play'].includes(state)
+  ) {
+    help();
+    return true;
+  }
+  if (training && /^(KeyR|KeyN|Tab)$/.test(code)) {
     if (code === 'KeyR') resetDrill();
-    else if (code === 'KeyB') help();
     else if (code === 'Tab') changeDummy();
     else setLesson(lesson + 1);
     return true;
@@ -395,16 +401,18 @@ document.addEventListener('keydown', (e) => {
   const code = e.code,
     i = local && rightKeys[code] ? 1 : 0,
     k = local ? (i ? rightKeys : leftKeys)[code] : binding[code];
-  if (k || ['Escape', 'Enter', 'KeyP', 'KeyM', 'Tab', 'Space'].includes(code)) e.preventDefault();
+  if (overlay === 'keys' || k || ['Escape', 'Enter', 'KeyP', 'KeyM', 'Tab', 'Space'].includes(code))
+    e.preventDefault();
   if (e.repeat) return;
   audioStart();
+  if (!fingers.size && joy.id === null) touchMode = false;
   if (uiKey(code)) {
+    e.preventDefault();
     if (code !== 'KeyM') fx(code === 'Enter' ? 'confirm' : 'select');
     draw();
     return;
   }
   if (k && !overlay && ['intro', 'play'].includes(state)) {
-    if (!fingers.size && joy.id === null) touchMode = false;
     pads[i].keys.set(code, k);
     press(k, i);
   }

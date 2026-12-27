@@ -2,4 +2,9 @@
 node_modules/
 .DS_Store
 /极夜对决-兵器觉醒.html
+/极夜对决-十三斗士.html
 /dist/
+
+*.jks
+*.keystore
+*.secret

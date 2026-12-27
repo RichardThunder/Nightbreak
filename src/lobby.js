@@ -151,17 +151,30 @@ function menu() {
   }
   if (window.nightbreakWeb) offlineBadge(window.nightbreakWeb);
   iconButton(W - 52, 47, 'sound', toggleSound, 24);
-  if (!native && document.documentElement.requestFullscreen)
-    iconButton(W - 114, 47, 'full', fullscreen, 24);
+  if (!native && document.documentElement.requestFullscreen) iconButton(W - 114, 47, 'full', fullscreen, 24);
   if (!touchMode) {
-    txt('↑ ↓  选择    Enter  确认    H  键位', 32, 557, 17, '#d1def2', 'left', 0, 3, 700, 247);
-    target(151, 557, 254, 50, keyPanel);
+    const keyX = M - 314;
+    slab(keyX, 555, 192, 46, '#081937ed', '#73d8ed', 11, 1.5);
+    txt('H   键位设置', keyX, 555, 20, ice, 'center', 0.04);
+    target(keyX, 555, 202, 56, keyPanel);
+    txt(
+      '↑ ↓  选择    Enter  确认',
+      M + 315,
+      record.best || record.stage ? 539 : 555,
+      16,
+      '#d1def2',
+      'center',
+      0,
+      3,
+      700,
+      221,
+    );
   }
   if (record.best || record.stage)
     txt(
       '最高 ' + record.best + ' 连击    /    试炼 ' + record.stage + ' 关',
-      W - 34,
-      557,
+      touchMode ? W - 34 : M + 420,
+      touchMode ? 557 : 571,
       17,
       milk,
       'right',
@@ -176,9 +189,9 @@ function selectScreen() {
   box(0, 0, W, H, grad(0, 0, 0, H, '#030920e6', '#05102b72', '#050817f7'));
   iconButton(50, 48, 'back', () => go('menu'));
   iconButton(W - 50, 48, 'sound', toggleSound);
-  const width = Math.min(469, W * 0.454),
+  const width = Math.min(529, W * 0.484),
     gap = 8,
-    tw = (width - gap * 3) / 4,
+    tw = (width - gap * 4) / 5,
     th = 86;
   let sides = [pref.who, pref.cpu];
   const sideX = (M - width / 2) * 0.5;
@@ -221,7 +234,7 @@ function selectScreen() {
     );
     txt(col.name, x, 404, 38, milk, 'center', 0.15, 5);
     txt(col.tag, x, 441, 20, col.tint, 'center', 0.06, 4);
-    txt(keyCN(routes[id][0]) + '   ' + routes[id][1], x, 469, 18, milk, 'center', 0, 4, 800, bw + 7);
+    txt(moveKeys(routes[id][0], i) + '   ' + routes[id][1], x, 469, 18, milk, 'center', 0, 4, 800, bw + 7);
     target(x, 272, sideX * 1.8, 407, () => (focusSide = i));
   }
   txt(
@@ -234,13 +247,20 @@ function selectScreen() {
     0.04,
     3,
   );
-  for (let j = 0; j < 12; j++) {
-    let x = M + ((j % 4) - 1.5) * (tw + gap),
-      y = 156 + Math.floor(j / 4) * (th + 8),
+  for (let j = 0; j < FIGHTERS.length + 2; j++) {
+    let x = M + ((j % 5) - 2) * (tw + gap),
+      y = 156 + Math.floor(j / 5) * (th + 8),
       c = FIGHTERS[j],
       i = sides.indexOf(j),
       s = i === 0 ? gold : i === 1 ? ice : '#7186aa';
-    if (j === 11) {
+    if (j === FIGHTERS.length + 1) {
+      slab(x, y, tw, th, '#10223f', '#7592ba', 10, 1.5);
+      mark(8, x, y - 13, ice, 0.95);
+      txt('键位', x, y + 21, 19, ice);
+      target(x, y, tw + 4, th + 4, keyPanel);
+      continue;
+    }
+    if (j === FIGHTERS.length) {
       slab(x, y, tw, th, '#11223b', s, 10, 1.5);
       txt('?', x, y - 12, 39, gold, 'center', 0.13);
       txt('随机', x, y + 23, 19);
@@ -251,16 +271,7 @@ function selectScreen() {
     }
     g.save();
     g.translate(x, y);
-    slab(
-      0,
-      0,
-      tw,
-      th,
-      grad(-tw / 2, th / 2, tw / 2, -th / 2, ink, c.dark, c.accent),
-      s,
-      10,
-      i < 0 ? 1.5 : 4,
-    );
+    slab(0, 0, tw, th, grad(-tw / 2, th / 2, tw / 2, -th / 2, ink, c.dark, c.accent), s, 10, i < 0 ? 1.5 : 4);
     g.clip();
     for (let z = 0; z < 8; z++) slab(-tw * 0.5 + 12 * z, 0, 4, th + 10, '#ffffff12', 52);
     head(j, 0, -5, tw + 5, th - 7, i === 1 ? -1 : 1);
@@ -278,7 +289,7 @@ function selectScreen() {
   txt('查看出招表', M + 113, 428, 21, milk, 'center', 0.05);
   target(M + 113, 428, 195, 56, help);
   const note = local
-    ? '1P   WASD  +  FGH / RTY     ·     2P   方向键  +  JKL / UIO'
+    ? layoutSummary(0) + '     /     ' + layoutSummary(1)
     : trial
       ? '单局过关  ·  保留生命  ·  每关强化一次'
       : training
@@ -379,7 +390,8 @@ function settingsPanel() {
     18,
     '#bfcee8',
   );
-  flashBtn(M, 508, 226, 48, '完 成', back);
+  flashBtn(M - 122, 508, 208, 48, '键位设置', keyPanel, false);
+  flashBtn(M + 122, 508, 208, 48, '完 成', back);
 }
 function overlayScreen() {
   areas = [];
@@ -427,8 +439,8 @@ function overlayScreen() {
     txt('第 ' + round + ' 关   /   ' + stageRules[run.index][1], M, 180, 21, ice);
     txt('强化   ' + (run.perks.map((k) => blessings[k][0]).join(' · ') || '过关后解锁'), M, 213, 19, gold);
   } else if (local) {
-    txt('1P    WASD     F G H   /   R T Y', M, 180, 21, gold);
-    txt('2P   方向键    J K L   /   U I O', M, 214, 21, ice);
+    txt(layoutSummary(0), M, 180, 21, gold);
+    txt(layoutSummary(1), M, 214, 21, ice);
   } else stepper(M, 196, 339, 'lv');
   flashBtn(M, 285, 350, 64, '继续游戏', () => pause(false));
   flashBtn(M - 115, 368, 205, 55, '出招表', help, false);
@@ -525,43 +537,6 @@ function resultScreen() {
   flashBtn(tx - 102, 525, 185, 52, '重新选角', () => choose(), false);
   flashBtn(tx + 102, 525, 185, 52, '主菜单', () => go('menu'), false);
   iconButton(57, 49, 'back', () => go('menu'));
-}
-function keyPanel() {
-  overlay = 'keys';
-  clearInput();
-  updateMusic();
-}
-function keysPanel() {
-  card(830, 514);
-  txt('操作键位', M, 100, 36, milk, 'center', 0.09);
-  iconButton(M + 341, 96, 'close', back, 22);
-  const cols = [-298, -135, 1, 70, 139, 208, 277, 346];
-  ['模式', '移动 / 跳蹲', '拳', '腿', '防', '气', '绝', '闪'].forEach((v, i) =>
-    txt(v, M + cols[i], 160, 19, '#bad3ee'),
-  );
-  const rows = [
-    ['单人', 'WASD / 方向键', ...'JKLUIO'],
-    ['双人  1P', 'WASD', ...'FGHRTY'],
-    ['双人  2P', '方向键', ...'JKLUIO'],
-  ];
-  rows.forEach((row, i) => {
-    const y = 212 + i * 61,
-      c = i === 2 ? ice : gold;
-    slab(M, y, 751, 52, '#132441', '#365173', 9, 1);
-    row.forEach((v, j) => {
-      if (j > 1) slab(M + cols[j], y, 37, 33, '#091630', c, 4, 1.3);
-      txt(v, M + cols[j], y, j === 1 ? 18 : 21, j > 1 ? milk : c);
-    });
-  });
-  txt('轻点出招，长按拳、腿或气可蓄力。双击方向冲刺，受击时按闪可解围。', M, 396, 19, milk);
-  txt(
-    'P / Esc  暂停      M  静音      训练场    N  换目标    R  复位    Tab  换对手动作',
-    M,
-    440,
-    18,
-    '#bbd2ec',
-  );
-  flashBtn(M, 505, 214, 52, '返 回', back);
 }
 
 function offlineBadge(web) {

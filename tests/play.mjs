@@ -1,8 +1,14 @@
+import { testControls } from './controls.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-const url = new URL('../极夜对决-兵器觉醒.html', import.meta.url).href;
-const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
+const url = new URL('../极夜对决-十三斗士.html', import.meta.url).href;
+const browser = await chromium.launch({
+  ...(process.env.CHROME_BIN
+    ? { executablePath: process.env.CHROME_BIN }
+    : { channel: process.env.CHROME_CHANNEL || 'chrome' }),
+  headless: true,
+});
 const errors = [];
 async function openPage(viewport, touch = false) {
   const page = await browser.newPage({ viewport, hasTouch: touch });
@@ -21,10 +27,13 @@ try {
   const wait = (expr) => p.waitForFunction(expr, null, { timeout: 4500 });
   await key('ArrowDown');
   await key('Enter');
-  assert.deepEqual(
-    await ev('[mode,state,!!soundCtx,!!master,!!lastSound.select || lastSound.select===0]'),
-    [1, 'select', true, true, true],
-  );
+  assert.deepEqual(await ev('[mode,state,!!soundCtx,!!master,!!lastSound.select || lastSound.select===0]'), [
+    1,
+    'select',
+    true,
+    true,
+    true,
+  ]);
   await wait('!!songBuf && !!sfxBuf');
   await key('Enter');
   await wait('state==="play"');
@@ -44,8 +53,7 @@ try {
   await wait('state==="play"');
   await p.keyboard.down('d');
   await p.keyboard.down('ArrowLeft');
-  await p.waitForTimeout(80);
-  assert.equal(await ev('fs[0].x>-208&&fs[1].x<208'), true);
+  await wait('fs[0].x > -208 && fs[1].x < 208');
   await p.keyboard.up('d');
   await p.keyboard.up('ArrowLeft');
   await p.keyboard.down('f');
@@ -109,9 +117,9 @@ try {
       maxP = 0,
       rendered = 0;
     choose(3);
-    for (let id = 0; id < 11; id++) {
+    for (let id = 0; id < FIGHTERS.length; id++) {
       pref.who = id;
-      pref.cpu = (id + 1) % 11;
+      pref.cpu = (id + 1) % FIGHTERS.length;
       start();
       for (let n = 1; n <= 7; n++) {
         setLesson(n);
@@ -249,10 +257,16 @@ try {
   await wait('ready');
   assert.deepEqual(await ev('[pref.scene,pref.visual,record.stage]'), [2, 1, 5]);
   const matrix = await ev(readFileSync(new URL('matrix.js', import.meta.url), 'utf8'));
-  assert.equal(matrix.games, 550);
+  assert.equal(matrix.games, await ev('FIGHTERS.length * (FIGHTERS.length - 1) * 5'));
   assert.deepEqual(matrix.flags, []);
   assert.ok(matrix.peak <= 180);
   console.log('通过　五档难度全部角色配对', matrix);
+  const r = await openPage({ width: 1280, height: 720 });
+  await testControls(r);
+  const unique = await r.evaluate(readFileSync(new URL('weapons.js', import.meta.url), 'utf8'));
+  assert.equal(unique, await r.evaluate('FIGHTERS.length'));
+  console.log('通过　全员蓄力气功、警棍截击、爪印尾扫、冰墙和警戒线');
+  await r.close();
   await p.close();
   const t = await openPage({ width: 844, height: 390 }, true);
   async function tap(x, y) {

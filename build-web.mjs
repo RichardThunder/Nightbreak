@@ -17,6 +17,7 @@ function emit(name, data) {
   hashes[name] = digest(data);
   return './' + name;
 }
+const emitImage = (data) => emit('assets/' + digest(data) + '.webp', data);
 for (const size of [180, 192, 512]) {
   const path = 'icons/' + size + '.png';
   emit(path, readFileSync(new URL('./web/' + path, import.meta.url)));
@@ -33,7 +34,7 @@ try {
     /"(data:image\/webp;base64,)?([A-Za-z0-9+/=]{1000,})"/g,
     (_, image, raw) => {
       const data = Buffer.from(raw, 'base64');
-      if (image) return JSON.stringify(emit('assets/' + digest(data) + '.webp', data));
+      if (image) return JSON.stringify(emitImage(data));
       if (data.toString('ascii', 0, 4) !== 'OggS') throw Error('Unexpected audio asset');
       const path = join(work, clips + '.m4a');
       execFileSync(
@@ -63,7 +64,7 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
-const code = '"use strict";' + bundle(assets);
+const code = '"use strict";' + bundle(assets, emitImage);
 const script = emit('assets/game-' + digest(code) + '.js', code);
 const boot = read('web/start.js').replace('__GAME__', script);
 new Script(boot);
@@ -71,7 +72,7 @@ const page =
   header
     .slice(0, header.lastIndexOf('<script>'))
     .replace('</head>', read('web/meta.html') + '</head>')
-    .replace('<div id="load">极夜对决　·　兵器觉醒</div>', read('web/loading.html')) +
+    .replace(/<div id="load">[^<]*<\/div>/, read('web/loading.html')) +
   '<script>\n' +
   boot +
   '\n</script></body></html>\n';

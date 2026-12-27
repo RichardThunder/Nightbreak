@@ -76,14 +76,15 @@ async function smoke(engine) {
     }
     console.log(engine.name(), browser.version(), url);
     await open(url);
-    assert.equal(await ev('showTouch() && pic.length===23 && pic.every(i=>i.naturalWidth>0)'), true);
+    assert.equal(await ev('showTouch() && pic.every(i=>i.naturalWidth>0)'), true);
+    assert.deepEqual(await ev('[FIGHTERS.length, pic.length]'), [13, 26]);
     const cache = await page.evaluate(async () => {
       let k = (await caches.keys()).find((k) => k.startsWith('nightbreak:'));
       const cache = await caches.open(k);
       return [navigator.serviceWorker.controller?.scriptURL, k, (await cache.keys()).length];
     });
     assert.equal(cache[0], url + 'sw.js');
-    assert.equal(cache[2], 29);
+    assert.equal(cache[2], 32);
     console.log('Installed', cache);
     if (process.env.SNAP)
       await page.screenshot({ path: '.work/' + engine.name() + '.jpg', type: 'jpeg', scale: 'css' });
@@ -126,8 +127,12 @@ async function smoke(engine) {
     await open(url + '?start=home');
     await tap(await ev('M'), 261);
     await wait('state==="select"');
+    // Pick both new fighters from the bottom row while offline.
+    await tap(await ev('M - (Math.min(529, W * 0.484) + 8) / 5'), 344);
+    await tap(await ev('M'), 344);
     await tap(await ev('M'), 540);
     await wait('state==="play" && !!bgm');
+    assert.deepEqual(await ev('fs.map(f => f.id)'), [11, 12]);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await wait(
       'window.nightbreakWeb?.cached&&typeof ready!=="undefined"&&ready&&pic.every(i=>i.naturalWidth>0)',
